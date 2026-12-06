@@ -1,2 +1,10 @@
-.env
-node_modules
+# Игнорируем все наши скрипты и картинки
+*.py
+*.png
+*.txt
+build_ci.sh
+
+# Игнорируем системные папки и настройки Claude
+.claude/
+.gradle/
+.idea/
