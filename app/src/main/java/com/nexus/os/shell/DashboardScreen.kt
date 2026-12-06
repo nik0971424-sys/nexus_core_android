@@ -124,7 +124,7 @@ private fun DashboardContent() {
         }
 
         if (selectedSpace == 4) {
-            AppsSection(repository, allApps, query, onQueryChange = { query = it })
+            AppsSection(repository, allApps, query, modifier = Modifier.weight(1f), onQueryChange = { query = it })
         } else {
             DeviceMetrics(context)
             Text("ПОДСИСТЕМЫ · ${spaces[selectedSpace].uppercase(locale)}", color = ObsidianTokens.Secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -191,10 +191,10 @@ private fun MetricCard(title: String, value: String, detail: String, modifier: M
 }
 
 @Composable
-private fun AppsSection(repository: AppRepository, apps: List<AppEntry>, query: String, onQueryChange: (String) -> Unit) {
+private fun AppsSection(repository: AppRepository, apps: List<AppEntry>, query: String, modifier: Modifier, onQueryChange: (String) -> Unit) {
     val context = LocalContext.current
     val filtered = repository.filterApps(apps, query)
-    Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
