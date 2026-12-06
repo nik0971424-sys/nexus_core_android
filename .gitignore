@@ -1,10 +1,25 @@
-# Игнорируем все наши скрипты и картинки
-*.py
-*.png
-*.txt
+# Локальные секреты и конфигурация
+.env
+.env.*
+!.env.example
+local.properties
+
+# Артефакты сборки и установки
+*.apk
+build/
+app/build/
 build_ci.sh
 
-# Игнорируем системные папки и настройки Claude
-.claude/
+# Локальные инструменты и настройки Claude Code
 .gradle/
 .idea/
+.claude/
+
+# Локальные артефакты тестов
+screen*.png
+scan_result.txt
+
+# Временные и системные файлы
+*.tmp
+*.log
+.DS_Store
