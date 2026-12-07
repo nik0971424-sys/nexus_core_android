@@ -59,6 +59,7 @@ import com.nexus.os.core.QuickNote
 import com.nexus.os.core.security.KeystoreVault
 import com.nexus.os.modules.apps.AppEntry
 import com.nexus.os.modules.apps.AppRepository
+import com.nexus.os.modules.bridge.TermuxBridge
 import com.nexus.os.ui.theme.ObsidianSurface
 import com.nexus.os.ui.theme.ObsidianTheme
 import com.nexus.os.ui.theme.ObsidianTokens
@@ -137,7 +138,7 @@ private fun DashboardContent() {
             3 -> TerminalSection(context, Modifier.weight(1f))
             else -> SystemSection(context, selectedSpace, locale, Modifier.weight(1f))
         }
-        Text("NEXUS OS v0.4 · локальное состояние хранится на устройстве", color = ObsidianTokens.Secondary, fontSize = 12.sp)
+        Text("NEXUS OS v0.5 · локальное состояние хранится на устройстве", color = ObsidianTokens.Secondary, fontSize = 12.sp)
     }
 }
 
@@ -151,7 +152,7 @@ private fun Header(context: Context, now: Date, locale: Locale) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text("SAMSUNG NEXUS OS", color = ObsidianTokens.Primary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                Text("Obsidian Launcher Shell (v0.4)", color = ObsidianTokens.Secondary, fontSize = 14.sp)
+                Text("Obsidian Launcher Shell (v0.5)", color = ObsidianTokens.Secondary, fontSize = 14.sp)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -258,23 +259,42 @@ private fun AppCard(app: AppEntry, pinned: Boolean, onClick: () -> Unit, onPinCh
 
 @Composable
 private fun DeveloperSection(context: Context, modifier: Modifier) {
-    InfoPanel("РАЗРАБОТКА", listOf("ABI" to Build.SUPPORTED_ABIS.joinToString(), "Android" to Build.VERSION.RELEASE, "Аптайм" to uptime()), modifier)
-    ActionButtons(context)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        InfoPanel("РАЗРАБОТКА", listOf("ABI" to Build.SUPPORTED_ABIS.joinToString(), "Android" to Build.VERSION.RELEASE, "Аптайм" to uptime()), Modifier.fillMaxWidth())
+        ActionButtons(context)
+    }
 }
 
 @Composable
 private fun TerminalSection(context: Context, modifier: Modifier) {
     val termux = isInstalled(context, "com.termux")
     val api = isInstalled(context, "com.termux.api")
-    InfoPanel("ТЕРМИНАЛ", listOf("Wi-Fi IP" to wifiIp(context), "Termux" to if (termux) "Установлен" else "Не найден", "Termux:API" to if (api) "Установлен" else "Не найден", "ABI" to Build.SUPPORTED_ABIS.joinToString()), modifier)
-    ActionButtons(context)
+    val bridge = remember(context) { TermuxBridge(context) }
+    var command by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }
+    val quickCommands = listOf("Открыть проект" to "cd ~/nexus_core", "git status" to "git status", "adb devices" to "adb devices", "Запустить Claude" to "cd ~/nexus_core && claude")
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        InfoPanel("ТЕРМИНАЛ · BRIDGE", listOf("Wi-Fi IP" to wifiIp(context), "Termux" to if (termux) "Установлен" else "Не найден", "Termux:API" to if (api) "Установлен" else "Не найден", "BRIDGE" to "v0.5 · Termux RUN_COMMAND"), Modifier.fillMaxWidth())
+        Column(Modifier.fillMaxWidth().background(ObsidianTokens.Card, RoundedCornerShape(12.dp)).border(1.dp, ObsidianTokens.Border, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("БЫСТРЫЕ КОМАНДЫ · ~/nexus_core", color = ObsidianTokens.Secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { quickCommands.forEach { (label, value) -> TextButton(onClick = { status = bridge.runCommand(value).message }) { Text(label, color = ObsidianTokens.Accent, fontSize = 11.sp) } } }
+            OutlinedTextField(value = command, onValueChange = { command = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Своя команда") }, colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ObsidianTokens.Accent, unfocusedBorderColor = ObsidianTokens.Border, cursorColor = ObsidianTokens.Accent))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { status = bridge.runCommand(command).message }, enabled = command.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = ObsidianTokens.Accent, contentColor = ObsidianTokens.Background)) { Text("Запустить в Termux") }
+                Button(onClick = { status = bridge.copyCommand(command).message }, enabled = command.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = ObsidianTokens.Card, contentColor = ObsidianTokens.Primary)) { Text("Копировать") }
+            }
+            if (status.isNotBlank()) Text(status, color = ObsidianTokens.Secondary, fontSize = 12.sp)
+        }
+        ActionButtons(context)
+    }
 }
 
 @Composable
 private fun ActionButtons(context: Context) {
+    val bridge = remember(context) { TermuxBridge(context) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { launchPackage(context, "com.termux") }, colors = ButtonDefaults.buttonColors(containerColor = ObsidianTokens.Accent, contentColor = ObsidianTokens.Background)) { Text("Termux") }
-        Button(onClick = { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }, colors = ButtonDefaults.buttonColors(containerColor = ObsidianTokens.Card, contentColor = ObsidianTokens.Primary)) { Text("Настройки") }
+        Button(onClick = { bridge.openHomeSettings() }, colors = ButtonDefaults.buttonColors(containerColor = ObsidianTokens.Card, contentColor = ObsidianTokens.Primary)) { Text("Выбрать домашний экран") }
         Button(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }, colors = ButtonDefaults.buttonColors(containerColor = ObsidianTokens.Card, contentColor = ObsidianTokens.Primary)) { Text("Для разработчиков") }
     }
 }

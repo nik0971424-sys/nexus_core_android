@@ -30,11 +30,13 @@ class KeystoreVault(context: Context) {
         preferences.edit().remove(KEY_CIPHERTEXT).remove(KEY_IV).apply()
     }
 
-    fun saveConfig(providerName: String, baseUrl: String, modelId: String) {
+    fun saveConfig(providerName: String, providerType: String, baseUrl: String, modelId: String, systemPrompt: String) {
         preferences.edit().putString(KEY_CONFIG, JSONObject()
             .put("provider_name", providerName)
+            .put("provider_type", providerType)
             .put("base_url", baseUrl)
             .put("model_id", modelId)
+            .put("system_prompt", systemPrompt)
             .toString()).apply()
     }
 
@@ -42,8 +44,10 @@ class KeystoreVault(context: Context) {
         val json = preferences.getString(KEY_CONFIG, null)?.let(::JSONObject)
         return ProviderConfig(
             providerName = json?.optString("provider_name").orEmpty(),
+            providerType = json?.optString("provider_type").takeUnless { it.isNullOrBlank() } ?: OPENAI_COMPATIBLE,
             baseUrl = json?.optString("base_url").orEmpty(),
-            modelId = json?.optString("model_id").orEmpty()
+            modelId = json?.optString("model_id").orEmpty(),
+            systemPrompt = json?.optString("system_prompt").takeUnless { it.isNullOrBlank() } ?: DEFAULT_SYSTEM_PROMPT
         )
     }
 
@@ -69,6 +73,9 @@ class KeystoreVault(context: Context) {
     }
 
     companion object {
+        const val ANTHROPIC = "ANTHROPIC"
+        const val OPENAI_COMPATIBLE = "OPENAI_COMPATIBLE"
+        const val DEFAULT_SYSTEM_PROMPT = "Отвечай точно и кратко на русском языке."
         private const val PREFERENCES_NAME = "nexus_secure_preferences"
         private const val KEY_ALIAS = "nexus_ai_api_key_v1"
         private const val KEY_CIPHERTEXT = "api_key_ciphertext"
@@ -80,4 +87,10 @@ class KeystoreVault(context: Context) {
     }
 }
 
-data class ProviderConfig(val providerName: String, val baseUrl: String, val modelId: String)
+data class ProviderConfig(
+    val providerName: String,
+    val providerType: String,
+    val baseUrl: String,
+    val modelId: String,
+    val systemPrompt: String
+)

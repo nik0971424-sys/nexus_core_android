@@ -2,10 +2,10 @@
 
 ## Текущий статус
 
-- Релиз разработки: `NEXUS OS v0.4` — AI Engine, Android Keystore и локальная история чата.
+- Релиз разработки: `NEXUS OS v0.5` — мульти-провайдерный AI Engine, Termux RUN_COMMAND bridge и управление ролью HOME.
 - `PHASE 0 — COMPLETE DEVICE AND ENVIRONMENT AUDIT` и `PHASE 1 — FINAL ARCHITECTURE`: завершены.
 - Текущий рабочий корень: `~/nexus_core`.
-- v0.4 реализован в исходниках; сборка не запускалась по текущему ограничению.
+- Исходники v0.5 обновлены; сборка и устройство на этом шаге не проверялись.
 
 ## Зафиксированная среда
 
@@ -37,8 +37,10 @@
 - Android HOME intent-filter добавлен при сохранении обычного запуска `CATEGORY_LAUNCHER`.
 - `NexusStorage` предоставляет SQLite-таблицы закреплённых приложений и быстрых заметок/задач.
 - Shell v0.3 включает App Drawer с закреплением, Dock, сохраняемые заметки и живые сведения о системе/Termux.
-- AI Engine использует provider adapter OpenAI-compatible, ручную отправку запросов и SQLite-историю; ключ хранится зашифрованным AES-GCM через Android Keystore.
-- Bridge, Widget Engine и остальные модули остаются будущей работой.
+- AI Engine поддерживает Anthropic Messages API и OpenAI-compatible Chat Completions; оба адаптера принимают system prompt. Ключ остаётся зашифрованным AES-GCM через Android Keystore.
+- Termux Bridge отправляет команды через официальный `com.termux.RUN_COMMAND`, предоставляет копирование команды и переход к системному HOME selector; фактический запуск требует Termux с включённым `allow-external-apps=true` и ещё не проверен на устройстве.
+- В терминале добавлены быстрые команды и поле произвольной команды; команды выполняются в настоящем Termux, вывод процесса в UI не перехватывается.
+- Остальные модули и Widget Engine остаются будущей работой.
 - Графический Linux, Wayland, GPU acceleration, native Linux replacement и Google AI access не подтверждены.
 
 ## Следующий спринт
