@@ -56,12 +56,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.nexus.os.R
 import com.nexus.os.core.NexusStorage
 import com.nexus.os.core.QuickNote
+import com.nexus.os.core.security.KeystoreVault
 import com.nexus.os.modules.apps.AppEntry
 import com.nexus.os.modules.apps.AppRepository
 import com.nexus.os.ui.theme.ObsidianSurface
 import com.nexus.os.ui.theme.ObsidianTheme
 import com.nexus.os.ui.theme.ObsidianTokens
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.text.DecimalFormat
 import java.util.Date
@@ -86,6 +88,9 @@ private fun DashboardContent() {
     var now by remember { mutableStateOf(Date()) }
     var pinned by remember { mutableStateOf(storage.pinnedPackages().toSet()) }
     var notes by remember { mutableStateOf(storage.notes()) }
+    val vault = remember(context) { KeystoreVault(context) }
+    val aiConfig = remember(vault) { vault.loadConfig() }
+    val aiReady = vault.hasApiKey() && aiConfig.baseUrl.isNotBlank() && aiConfig.modelId.isNotBlank()
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -125,10 +130,14 @@ private fun DashboardContent() {
                 QuickNotesSection(notes, onAdd = { text -> storage.addNote(text); notes = storage.notes() }, onDone = { id, done -> storage.setNoteDone(id, done); notes = storage.notes() }, onDelete = { id -> storage.deleteNote(id); notes = storage.notes() })
             }
             1 -> DeveloperSection(context, Modifier.weight(1f))
+            2 -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("AI ENGINE · ${if (aiReady) "ГОТОВ" else "ТРЕБУЕТ НАСТРОЙКИ"}", color = if (aiReady) ObsidianTokens.Status else ObsidianTokens.Secondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                AiSection(storage, vault, Modifier.weight(1f))
+            }
             3 -> TerminalSection(context, Modifier.weight(1f))
             else -> SystemSection(context, selectedSpace, locale, Modifier.weight(1f))
         }
-        Text("NEXUS OS v0.3 · локальное состояние хранится на устройстве", color = ObsidianTokens.Secondary, fontSize = 12.sp)
+        Text("NEXUS OS v0.4 · локальное состояние хранится на устройстве", color = ObsidianTokens.Secondary, fontSize = 12.sp)
     }
 }
 
@@ -142,7 +151,7 @@ private fun Header(context: Context, now: Date, locale: Locale) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text("SAMSUNG NEXUS OS", color = ObsidianTokens.Primary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                Text("Obsidian Launcher Shell (v0.3)", color = ObsidianTokens.Secondary, fontSize = 14.sp)
+                Text("Obsidian Launcher Shell (v0.4)", color = ObsidianTokens.Secondary, fontSize = 14.sp)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -2,10 +2,10 @@
 
 ## Текущий статус
 
-- Релиз разработки: `NEXUS OS v0.3` — Launcher Shell, локальное SQLite-хранилище и рабочие пространства.
+- Релиз разработки: `NEXUS OS v0.4` — AI Engine, Android Keystore и локальная история чата.
 - `PHASE 0 — COMPLETE DEVICE AND ENVIRONMENT AUDIT` и `PHASE 1 — FINAL ARCHITECTURE`: завершены.
 - Текущий рабочий корень: `~/nexus_core`.
-- v0.3 подготовлен к проверке GitHub Actions; статус сборки и установки фиксируется только после фактического запуска.
+- v0.4 реализован в исходниках; сборка не запускалась по текущему ограничению.
 
 ## Зафиксированная среда
 
@@ -37,9 +37,10 @@
 - Android HOME intent-filter добавлен при сохранении обычного запуска `CATEGORY_LAUNCHER`.
 - `NexusStorage` предоставляет SQLite-таблицы закреплённых приложений и быстрых заметок/задач.
 - Shell v0.3 включает App Drawer с закреплением, Dock, сохраняемые заметки и живые сведения о системе/Termux.
-- AI Engine, Android Keystore vault, Bridge, Widget Engine и остальные модули остаются будущей работой.
+- AI Engine использует provider adapter OpenAI-compatible, ручную отправку запросов и SQLite-историю; ключ хранится зашифрованным AES-GCM через Android Keystore.
+- Bridge, Widget Engine и остальные модули остаются будущей работой.
 - Графический Linux, Wayland, GPU acceleration, native Linux replacement и Google AI access не подтверждены.
 
 ## Следующий спринт
 
-v0.4 запланирован для AI Engine: provider-neutral adapters и безопасное хранение ключей через Android Keystore. Реализация требует отдельной проверки фактической доступности провайдеров и политик разрешений.
+v0.5 запланирован для устойчивого signing key в CI и контролируемого Android–Termux–PRoot bridge. Текущая сборка требует проверки GitHub Actions до заявления о готовом APK.
