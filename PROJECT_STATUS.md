@@ -2,11 +2,10 @@
 
 ## Текущий статус
 
-- Фаза: `PHASE 2 — TERMUX FOUNDATION`.
-- `PHASE 0 — COMPLETE DEVICE AND ENVIRONMENT AUDIT`: завершена и утверждена.
-- `PHASE 1 — FINAL ARCHITECTURE`: завершена и оформлена документами.
+- Релиз разработки: `NEXUS OS v0.3` — Launcher Shell, локальное SQLite-хранилище и рабочие пространства.
+- `PHASE 0 — COMPLETE DEVICE AND ENVIRONMENT AUDIT` и `PHASE 1 — FINAL ARCHITECTURE`: завершены.
 - Текущий рабочий корень: `~/nexus_core`.
-- Commit и push на этом шаге не выполняются.
+- v0.3 подготовлен к проверке GitHub Actions; статус сборки и установки фиксируется только после фактического запуска.
 
 ## Зафиксированная среда
 
@@ -33,13 +32,14 @@
 - `KNOWN_ISSUES.md`, `CHANGELOG.md`.
 - `MASTER_PROMPT.md` сохранён как исходный манифест требований.
 
-## Реализовано и не реализовано
+## Реализовано и границы
 
-- Реализована базовая структура Android-проекта и CI-конфигурация.
-- Завершены аудит среды, архитектурное проектирование и документация PHASE 2.
-- Не реализованы полноценный HOME launcher, NEXUS Core, Bridge, AI Engine, Widget Engine и 24 модуля.
-- Не подтверждены графический Linux, Wayland, GPU acceleration, native Linux replacement и Google AI access.
+- Android HOME intent-filter добавлен при сохранении обычного запуска `CATEGORY_LAUNCHER`.
+- `NexusStorage` предоставляет SQLite-таблицы закреплённых приложений и быстрых заметок/задач.
+- Shell v0.3 включает App Drawer с закреплением, Dock, сохраняемые заметки и живые сведения о системе/Termux.
+- AI Engine, Android Keystore vault, Bridge, Widget Engine и остальные модули остаются будущей работой.
+- Графический Linux, Wayland, GPU acceleration, native Linux replacement и Google AI access не подтверждены.
 
-## Точный следующий шаг
+## Следующий спринт
 
-Создать базовый коммит изменённой документации и конфигурации после отдельного подтверждения пользователя, затем подключить Jetpack Compose в Android-модуле. До подтверждения commit, push и правки `app/` не выполнять.
+v0.4 запланирован для AI Engine: provider-neutral adapters и безопасное хранение ключей через Android Keystore. Реализация требует отдельной проверки фактической доступности провайдеров и политик разрешений.
