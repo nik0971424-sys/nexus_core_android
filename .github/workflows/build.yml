@@ -22,6 +22,14 @@ jobs:
       with:
         gradle-version: 8.2
         
+    - name: Restore persistent debug keystore
+      env:
+        DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+      run: |
+        test -n "$DEBUG_KEYSTORE_B64"
+        mkdir -p "$HOME/.android"
+        printf '%s' "$DEBUG_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+
     - name: Build with Gradle
       run: gradle assembleDebug
       
